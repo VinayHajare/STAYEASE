@@ -1,0 +1,40 @@
+# Byte-compiled files
+*.class
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# IDE
+.idea/
+*.iml
+*.iws
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+
+# Logs
+logs/
+*.log
+
+# Application
+backend/src/main/resources/application-local.yml
+frontend/dist/
+frontend/node_modules/
+frontend/.vite/
+
+# Frontend specific
+frontend/build/
