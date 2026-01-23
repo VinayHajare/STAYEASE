@@ -1,22 +1,27 @@
 import { Routes, Route } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: true,
-      staleTime: 5 * 60 * 1000,
-    },
-  },
-});
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute, PublicRoute } from './components/ProtectedRoute';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
+    <AuthProvider>
       <Routes>
-        <Route path="/" element={<div>Welcome to StayEase</div>} />
+        <Route element={<PublicRoute />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<div className="p-8"><h1 className="text-2xl font-bold">Dashboard</h1></div>} />
+          <Route path="/properties" element={<div className="p-8"><h1 className="text-2xl font-bold">Properties</h1></div>} />
+          <Route path="/tenants" element={<div className="p-8"><h1 className="text-2xl font-bold">Tenants</h1></div>} />
+          <Route path="/payments" element={<div className="p-8"><h1 className="text-2xl font-bold">Payments</h1></div>} />
+          <Route path="/maintenance" element={<div className="p-8"><h1 className="text-2xl font-bold">Maintenance</h1></div>} />
+        </Route>
+        <Route path="/" element={<div className="p-8"><h1 className="text-2xl font-bold">Welcome to StayEase</h1><p className="mt-4">Rent and Tenant Management System</p></div>} />
       </Routes>
-    </QueryClientProvider>
+    </AuthProvider>
   );
 }
 

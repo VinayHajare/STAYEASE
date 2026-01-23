@@ -13,6 +13,14 @@ StayEase is a web-based Rent and Tenant Management System for property owners, P
 - PDF Generation: iText for receipts, agreements, verification forms
 - Authentication: Spring Security + JWT (Role-based: OWNER, TENANT, LAWYER)
 
+## AGENTS.md Hierarchy
+
+```
+./AGENTS.md                                    ← Root (this file)
+├── backend/src/main/java/com/stayease/model/entity/AGENTS.md  ← Entity patterns
+└── backend/src/main/resources/db/migration/AGENTS.md          ← Migration patterns
+```
+
 ## Build Commands
 
 ### Backend (Maven)

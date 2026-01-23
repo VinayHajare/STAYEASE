@@ -57,6 +57,7 @@ public class User {
     protected void onCreate() {
         createdAt = Instant.now();
         updatedAt = Instant.now();
+        uuid = UUID.randomUUID();
     }
 
     @PreUpdate
