@@ -1,91 +1,166 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { apiClient } from '../lib/axios';
+import type { User, RegisterData, AuthResponse } from "@/types/Auth.types";
+import type { ApiResponse } from "@/types/Api.types";
 
-interface User {
-  uuid: string;
-  email: string;
-  name: string;
-  role: string;
-  isActive: boolean;
-  isVerified: boolean;
-}
 
 interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  error: string | null;
   login: (email: string, password: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => void;
-}
-
-interface RegisterData {
-  name: string;
-  email: string;
-  password: string;
-  role: string;
-  phoneNumber?: string;
+  clearError: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('accessToken'));
+  const [token, setToken] = useState<string | null>(() => 
+    localStorage.getItem('accessToken')
+  );
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const initAuth = async () => {
-      if (token) {
+      const storedToken = localStorage.getItem('accessToken');
+      
+      if (storedToken) {
         try {
-          const response = await axios.get(`${API_URL}/auth/me`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          setUser(response.data.data);
+          // Use apiClient which automatically adds Authorization header
+          const response = await apiClient.get<ApiResponse<User>>('/auth/me');
+          
+          if (response.data.success) {
+            setUser(response.data.data);
+          } else {
+            // Invalid response format
+            handleLogout();
+          }
         } catch (error) {
-          // If backend is not available, clear invalid token
-          console.warn('Failed to authenticate with backend:', error);
-          localStorage.removeItem('accessToken');
-          setToken(null);
+          console.error('Failed to authenticate:', error);
+          // Don't logout here - interceptor will handle 401
         }
       }
       setIsLoading(false);
     };
+    
     initAuth();
-  }, [token]);
+  }, []);
 
-  const login = async (email: string, password: string) => {
-    const response = await axios.post(`${API_URL}/auth/login`, { email, password });
-    const { accessToken, data } = response.data;
-    localStorage.setItem('accessToken', accessToken);
-    setToken(accessToken);
-    setUser(data);
-    navigate('/dashboard');
-  };
-
-  const register = async (data: RegisterData) => {
-    const response = await axios.post(`${API_URL}/auth/register`, data);
-    const { accessToken, data: userData } = response.data;
-    localStorage.setItem('accessToken', accessToken);
-    setToken(accessToken);
-    setUser(userData);
-    navigate('/dashboard');
-  };
-
-  const logout = () => {
+  const handleLogout = () => {
     localStorage.removeItem('accessToken');
     setToken(null);
     setUser(null);
     navigate('/login');
   };
 
+  const login = async (email: string, password: string) => {
+    try {
+      setError(null);
+      setIsLoading(true);
+      
+      const response = await apiClient.post<ApiResponse<AuthResponse>>(
+        '/auth/login', 
+        { email, password }
+      );
+      
+      if (response.data.success) {
+        const authData = response.data.data;
+        
+        // Save token to localStorage
+        localStorage.setItem('accessToken', authData.accessToken);
+        setToken(authData.accessToken);
+        
+        // Create user object from AuthResponse
+        setUser({
+          uuid: authData.userUuid,
+          email: authData.email,
+          name: authData.name,
+          role: authData.role,
+          phoneNumber: authData.phoneNumber,
+          isActive: true,
+          isVerified: true,
+        });
+        
+        navigate('/dashboard');
+      }
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || 'Login failed';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const register = async (data: RegisterData) => {
+    try {
+      setError(null);
+      setIsLoading(true);
+      
+      const response = await apiClient.post<ApiResponse<AuthResponse>>(
+        '/auth/register', 
+        data
+      );
+      
+      if (response.data.success) {
+        const authData = response.data.data;
+        
+        // Save token to localStorage
+        localStorage.setItem('accessToken', authData.accessToken);
+        setToken(authData.accessToken);
+        
+        // Create user object from AuthResponse
+        setUser({
+          uuid: authData.userUuid,
+          email: authData.email,
+          name: authData.name,
+          role: authData.role,
+          phoneNumber: authData.phoneNumber,
+          isActive: true,
+          isVerified: false, // New users typically need email verification
+        });
+        
+        navigate('/dashboard');
+      }
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || 'Registration failed';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = () => {
+    handleLogout();
+  };
+
+  const clearError = () => {
+    setError(null);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, isAuthenticated: !!user, login, register, logout }}>
+    <AuthContext.Provider 
+      value={{ 
+        user, 
+        token, 
+        isLoading, 
+        isAuthenticated: !!user && !!token,
+        error,
+        login, 
+        register, 
+        logout,
+        clearError
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

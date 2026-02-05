@@ -147,8 +147,8 @@ CREATE TABLE tenants (
 ```
 POST   /api/auth/register    - Register new user
 POST   /api/auth/login       - Login and receive JWT
-POST   /api/auth/refresh     - Refresh expired token
-POST   /api/auth/logout      - Logout (invalidate token)
+POST   /api/auth/refresh     - Refresh expired token 		# Not implemented yet
+POST   /api/auth/logout      - Logout (invalidate token) 	# Not implemented yet
 GET    /api/auth/me          - Get current user info
 ```
 

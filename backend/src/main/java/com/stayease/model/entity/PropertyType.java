@@ -1,7 +1,9 @@
 package com.stayease.model.entity;
 
 public enum PropertyType {
-    SMALL_HOUSE,
+    APARTMENT,
+    HOUSE,
+    COMMERCIAL,
     PG,
-    COMMERCIAL_SHOP
+    HOSTEL
 }
