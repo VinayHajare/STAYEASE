@@ -108,7 +108,7 @@ export const propertyService = {
     return response.data;
   },
 
-  // Upload property images
+  // Upload property images (Endpoint Not-available)
   async uploadPropertyImages(propertyId: number, files: File[]): Promise<ApiResponse<{ imageUrls: string[] }>> {
     const formData = new FormData();
     
@@ -128,74 +128,10 @@ export const propertyService = {
     return response.data;
   },
 
-  // Delete property image
+  // Delete property image (Endpoint Not-available)
   async deletePropertyImage(propertyId: number, imageId: number): Promise<ApiResponse<{ message: string }>> {
     const response = await apiClient.delete<ApiResponse<{ message: string }>>(
       `${API_BASE}/${propertyId}/images/${imageId}`
-    );
-    return response.data;
-  },
-
-  // Get property analytics
-  async getPropertyAnalytics(
-    propertyId: number, 
-    period?: 'week' | 'month' | 'year'
-  ): Promise<ApiResponse<PropertyAnalyticsResponse>> {
-    const response = await apiClient.get<ApiResponse<PropertyAnalyticsResponse>>(
-      `${API_BASE}/${propertyId}/analytics`, 
-      { params: { period } }
-    );
-    return response.data;
-  },
-
-  // Toggle property availability
-  async togglePropertyAvailability(
-    propertyId: number, 
-    available: boolean
-  ): Promise<ApiResponse<Property>> {
-    const response = await apiClient.patch<ApiResponse<Property>>(
-      `${API_BASE}/${propertyId}/availability`, 
-      { isAvailable: available }
-    );
-    return response.data;
-  },
-
-  // Duplicate property
-  async duplicateProperty(
-    propertyId: number, 
-    modifications?: Partial<PropertyRequest>
-  ): Promise<ApiResponse<Property>> {
-    const response = await apiClient.post<ApiResponse<Property>>(
-      `${API_BASE}/${propertyId}/duplicate`, 
-      modifications
-    );
-    return response.data;
-  },
-
-  // Export property data
-  async exportPropertyData(format: 'csv' | 'excel' | 'pdf', filters?: PropertySearchParams): Promise<void> {
-    const response = await apiClient.get(`${API_BASE}/export`, {
-      params: { format, ...filters },
-      responseType: 'blob'
-    });
-    
-    const url = window.URL.createObjectURL(new Blob([response.data]));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `properties.${format}`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
-  },
-
-  // Bulk update properties
-  async bulkUpdateProperties(
-    updates: Array<{ id: number; changes: Partial<PropertyRequest> }>
-  ): Promise<ApiResponse<{ updated: number; failed: number }>> {
-    const response = await apiClient.put<ApiResponse<{ updated: number; failed: number }>>(
-      `${API_BASE}/bulk`, 
-      { updates }
     );
     return response.data;
   },
@@ -209,12 +145,6 @@ export const propertyService = {
       { value: 'PG', label: 'PG/Hostel' },
       { value: 'HOSTEL', label: 'Hostel' }
     ];
-  },
-
-  // Get cities for filters
-  async getCities(): Promise<ApiResponse<{ cities: string[] }>> {
-    const response = await apiClient.get<ApiResponse<{ cities: string[] }>>(`${API_BASE}/cities`);
-    return response.data;
   },
 
   // Validate property data

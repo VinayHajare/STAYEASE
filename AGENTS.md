@@ -17,8 +17,16 @@ StayEase is a web-based Rent and Tenant Management System for property owners, P
 
 ```
 ./AGENTS.md                                    ← Root (this file)
-├── backend/src/main/java/com/stayease/model/entity/AGENTS.md  ← Entity patterns
-└── backend/src/main/resources/db/migration/AGENTS.md          ← Migration patterns
+├── backend/src/main/java/com/stayease/
+│   ├── model/entity/AGENTS.md                 ← Entity patterns
+│   ├── model/dto/AGENTS.md                    ← DTO patterns
+│   ├── repository/AGENTS.md                    ← Repository patterns
+│   ├── controller/AGENTS.md                   ← Controller patterns
+│   └── service/AGENTS.md                      ← Service patterns
+├── backend/src/main/resources/db/migration/AGENTS.md          ← Migration patterns
+└── frontend/src/
+    ├── AGENTS.md                              ← Frontend structure
+    └── components/AGENTS.md                   ← Component patterns
 ```
 
 ## Build Commands
